@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">Super PC Transform</sys:String>
+    <sys:String x:Key="BtnLoadXml">Revit XML 読込</sys:String>
+    <sys:String x:Key="BtnSelectPcFolder">PCフォルダ選択</sys:String>
+    <sys:String x:Key="BtnSelectOutput">出力フォルダ</sys:String>
+    <sys:String x:Key="LblLanguage">言語:</sys:String>
+    <sys:String x:Key="HdrMappedList">マッピング済みリスト (プレビュー)</sys:String>
+    <sys:String x:Key="HdrUnmappedList">未マッピング PC ファイル</sys:String>
+    <sys:String x:Key="HdrInspector">原点・変換行列インスペクター</sys:String>
+    <sys:String x:Key="ColXmlName">XML名</sys:String>
+    <sys:String x:Key="ColPcFile">点群ファイル</sys:String>
+    <sys:String x:Key="ColMatchType">一致度</sys:String>
+    <sys:String x:Key="ColStatus">状態</sys:String>
+    <sys:String x:Key="BtnChangeFile">変更</sys:String>
+    <sys:String x:Key="BtnUnmap">解除</sys:String>
+    <sys:String x:Key="BtnAssign">選択行に割当</sys:String>
+    <sys:String x:Key="LblPcOrigin">現在のPC原点 / Pose (m):</sys:String>
+    <sys:String x:Key="LblXmlMatrix">Revit XML 目標行列 (m):</sys:String>
+    <sys:String x:Key="BtnBakeAll">一括変換 (Bake)</sys:String>
+    <sys:String x:Key="StatusReady">準備完了</sys:String>
+    <sys:String x:Key="StatusInspecting">PCメタデータ読込中...</sys:String>
+    <sys:String x:Key="StatusBaking">変換中:</sys:String>
+    <sys:String x:Key="StatusDone">完了しました!</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,10 @@
+# Rust
+engine/target/
+**/*.rs.bk
+
+# .NET / WPF
+SuperPCTransform/bin/
+SuperPCTransform/obj/
+.vs/
+*.user
+*.suo

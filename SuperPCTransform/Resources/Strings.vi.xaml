@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">Super PC Transform</sys:String>
+    <sys:String x:Key="BtnLoadXml">Nạp XML từ Revit</sys:String>
+    <sys:String x:Key="BtnSelectPcFolder">Chọn thư mục PC</sys:String>
+    <sys:String x:Key="BtnSelectOutput">Thư mục xuất</sys:String>
+    <sys:String x:Key="LblLanguage">Ngôn ngữ:</sys:String>
+    <sys:String x:Key="HdrMappedList">Danh sách đã khớp (Preview)</sys:String>
+    <sys:String x:Key="HdrUnmappedList">File PC chưa khớp</sys:String>
+    <sys:String x:Key="HdrInspector">Kiểm tra Tọa độ gốc &amp; Ma trận</sys:String>
+    <sys:String x:Key="ColXmlName">Tên trong XML</sys:String>
+    <sys:String x:Key="ColPcFile">File Point Cloud</sys:String>
+    <sys:String x:Key="ColMatchType">Độ khớp</sys:String>
+    <sys:String x:Key="ColStatus">Trạng thái</sys:String>
+    <sys:String x:Key="BtnChangeFile">Đổi file</sys:String>
+    <sys:String x:Key="BtnUnmap">Bỏ khớp</sys:String>
+    <sys:String x:Key="BtnAssign">Gán vào dòng chọn</sys:String>
+    <sys:String x:Key="LblPcOrigin">Tọa độ / Pose hiện tại của PC (m):</sys:String>
+    <sys:String x:Key="LblXmlMatrix">Ma trận đích từ XML Revit (m):</sys:String>
+    <sys:String x:Key="BtnBakeAll">Ép chín tất cả (Bake)</sys:String>
+    <sys:String x:Key="StatusReady">Sẵn sàng</sys:String>
+    <sys:String x:Key="StatusInspecting">Đang đọc metadata file PC...</sys:String>
+    <sys:String x:Key="StatusBaking">Đang xử lý:</sys:String>
+    <sys:String x:Key="StatusDone">Hoàn tất!</sys:String>
+</ResourceDictionary>

@@ -1,0 +1,26 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">Super PC Transform</sys:String>
+    <sys:String x:Key="BtnLoadXml">Load Revit XML</sys:String>
+    <sys:String x:Key="BtnSelectPcFolder">Select PC Folder</sys:String>
+    <sys:String x:Key="BtnSelectOutput">Output Folder</sys:String>
+    <sys:String x:Key="LblLanguage">Language:</sys:String>
+    <sys:String x:Key="HdrMappedList">Mapped Point Clouds (Preview)</sys:String>
+    <sys:String x:Key="HdrUnmappedList">Unmapped PC Files</sys:String>
+    <sys:String x:Key="HdrInspector">Origin &amp; Matrix Inspector</sys:String>
+    <sys:String x:Key="ColXmlName">Revit XML Name</sys:String>
+    <sys:String x:Key="ColPcFile">Point Cloud File</sys:String>
+    <sys:String x:Key="ColMatchType">Match</sys:String>
+    <sys:String x:Key="ColStatus">Status</sys:String>
+    <sys:String x:Key="BtnChangeFile">Change</sys:String>
+    <sys:String x:Key="BtnUnmap">Unmap</sys:String>
+    <sys:String x:Key="BtnAssign">Assign to Selected</sys:String>
+    <sys:String x:Key="LblPcOrigin">PC Current Origin / Pose (m):</sys:String>
+    <sys:String x:Key="LblXmlMatrix">Target Revit XML Matrix (m):</sys:String>
+    <sys:String x:Key="BtnBakeAll">Bake All Mapped</sys:String>
+    <sys:String x:Key="StatusReady">Ready</sys:String>
+    <sys:String x:Key="StatusInspecting">Inspecting PC metadata...</sys:String>
+    <sys:String x:Key="StatusBaking">Baking:</sys:String>
+    <sys:String x:Key="StatusDone">Completed!</sys:String>
+</ResourceDictionary>

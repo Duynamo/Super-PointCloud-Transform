@@ -8,6 +8,11 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>SuperPCTransform</AssemblyName>
     <RootNamespace>SuperPCTransform</RootNamespace>
+    <ApplicationIcon>..\Resource\icon.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="..\Resource\icon.ico" Link="Resources\icon.ico" />
+  </ItemGroup>
 
 </Project>

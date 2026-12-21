@@ -1,8 +1,9 @@
 use anyhow::{Context, Result};
 use clap::{Parser, Subcommand};
-use e57::{E57Reader, E57Writer, Quaternion, RecordDataType, RecordName, RecordValue, Translation};
+use e57::{E57Reader, E57Writer, IndexBounds, PointCloud, Quaternion, RecordDataType, RecordName, RecordValue, Translation};
 use las::{Builder, Reader, Writer};
 use serde::Serialize;
+use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
@@ -103,6 +104,72 @@ fn transform_point(m: &[f64; 16], x: f64, y: f64, z: f64) -> (f64, f64, f64) {
     (nx, ny, nz)
 }
 
+fn transform_normal(m: &[f64; 16], nx: f64, ny: f64, nz: f64) -> (f64, f64, f64) {
+    let rx = m[0] * nx + m[1] * ny + m[2] * nz;
+    let ry = m[4] * nx + m[5] * ny + m[6] * nz;
+    let rz = m[8] * nx + m[9] * ny + m[10] * nz;
+    let len = (rx * rx + ry * ry + rz * rz).sqrt();
+    if len > 1e-12 {
+        (rx / len, ry / len, rz / len)
+    } else {
+        (rx, ry, rz)
+    }
+}
+
+fn ensure_different_paths(input: &Path, output: &Path) -> Result<()> {
+    if let (Ok(in_abs), Ok(out_abs)) = (std::fs::canonicalize(input), std::fs::canonicalize(output)) {
+        if in_abs == out_abs {
+            anyhow::bail!("Input and output paths must be different to avoid overwriting the source file");
+        }
+    }
+    Ok(())
+}
+
+fn normalize_index_bounds(pc: &PointCloud) -> Option<IndexBounds> {
+    let has_row = pc.prototype.iter().any(|r| r.name == RecordName::RowIndex);
+    let has_col = pc.prototype.iter().any(|r| r.name == RecordName::ColumnIndex);
+    let mut bounds = pc.index_bounds.clone()?;
+    // CloudCompare allocates ScanGrid using (max - min + 1) but indexes directly by raw row/column.
+    // Keeping row_min = 0 and column_min = 0 prevents out-of-bounds crashes when leading rows are empty.
+    if has_row || bounds.row_max.is_some() {
+        bounds.row_min = Some(0);
+    }
+    if has_col || bounds.column_max.is_some() {
+        bounds.column_min = Some(0);
+    }
+    Some(bounds)
+}
+
+fn unique_scan_guid(pc: &PointCloud, idx: usize, used: &mut HashSet<String>) -> String {
+    if let Some(g) = &pc.guid {
+        if !g.is_empty() && used.insert(g.clone()) {
+            return g.clone();
+        }
+    }
+    let mut candidate = format!("Scan_{}", idx + 1);
+    let mut suffix = 1usize;
+    while !used.insert(candidate.clone()) {
+        suffix += 1;
+        candidate = format!("Scan_{}_{}", idx + 1, suffix);
+    }
+    candidate
+}
+
+fn find_unknown_record(prototype: &[e57::Record], ns: &str, name: &str) -> Option<usize> {
+    prototype.iter().position(|r| match &r.name {
+        RecordName::Unknown { namespace, name: n } => namespace == ns && n == name,
+        _ => false,
+    })
+}
+
+fn record_value_from_f64(dt: &RecordDataType, val: f64) -> Result<RecordValue> {
+    match dt {
+        RecordDataType::Single { .. } => Ok(RecordValue::Single(val as f32)),
+        RecordDataType::Double { .. } => Ok(RecordValue::Double(val)),
+        _ => anyhow::bail!("Expected float record type for normal component"),
+    }
+}
+
 fn parse_matrix(s: &str) -> Result<[f64; 16]> {
     let vals: Vec<f64> = s
         .split(',')
@@ -191,6 +258,8 @@ fn inspect_file(path: &Path) -> Result<InspectResult> {
 }
 
 fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
+    ensure_different_paths(input, output)?;
+
     let ext = input
         .extension()
         .and_then(|e| e.to_str())
@@ -246,16 +315,28 @@ fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
         }
         "e57" => {
             let mut reader = E57Reader::from_file(input).context("Failed to open E57 input")?;
-            let mut writer = E57Writer::from_file(output, "SuperPCTransform")
+            let root_guid = if reader.guid().is_empty() {
+                "SuperPCTransform".to_string()
+            } else {
+                reader.guid().to_string()
+            };
+            let mut writer = E57Writer::from_file(output, &root_guid)
                 .context("Failed to create E57 output")?;
+
+            writer.set_coordinate_metadata(reader.coordinate_metadata().map(|s| s.to_string()));
+            writer.set_creation(reader.creation());
+            for ext_def in reader.extensions() {
+                writer.register_extension(ext_def)?;
+            }
 
             let pcs = reader.pointclouds();
             let total_points: u64 = pcs.iter().map(|p| p.records).sum::<u64>().max(1);
             let step = (total_points / 100).max(10_000);
             let mut processed = 0u64;
             let mut last_pct = 0u64;
+            let mut used_guids = HashSet::new();
 
-            for pc in pcs {
+            for (idx, pc) in pcs.iter().enumerate() {
                 let scan_mat = if let Some(tf) = &pc.transform {
                     quat_translation_to_matrix(&tf.rotation, &tf.translation)
                 } else {
@@ -267,6 +348,10 @@ fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
                 let iy = pc.prototype.iter().position(|r| r.name == RecordName::CartesianY);
                 let iz = pc.prototype.iter().position(|r| r.name == RecordName::CartesianZ);
 
+                let inx = find_unknown_record(&pc.prototype, "nor", "normalX");
+                let iny = find_unknown_record(&pc.prototype, "nor", "normalY");
+                let inz = find_unknown_record(&pc.prototype, "nor", "normalZ");
+
                 let mut out_prototype = pc.prototype.clone();
                 if let (Some(px), Some(py), Some(pz)) = (ix, iy, iz) {
                     out_prototype[px].data_type = RecordDataType::Double { min: None, max: None };
@@ -274,13 +359,18 @@ fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
                     out_prototype[pz].data_type = RecordDataType::Double { min: None, max: None };
                 }
 
-                let iter = reader.pointcloud_raw(&pc)?;
-                let mut pc_writer = writer.add_pointcloud(
-                    pc.name.as_deref().unwrap_or("Scan"),
-                    out_prototype,
-                )?;
-                // Reset pose to identity since transform is baked into points
-                pc_writer.set_transform(None);
+                let scan_guid = unique_scan_guid(pc, idx, &mut used_guids);
+                let iter = reader.pointcloud_raw(pc)?;
+                let mut pc_writer = writer.add_pointcloud(&scan_guid, out_prototype)?;
+                pc_writer.set_name(pc.name.clone());
+                pc_writer.set_description(pc.description.clone());
+
+                if ix.is_some() && iy.is_some() && iz.is_some() {
+                    // Reset pose to identity since transform is baked into Cartesian points
+                    pc_writer.set_transform(None);
+                } else {
+                    pc_writer.set_transform(pc.transform.clone());
+                }
 
                 for raw_res in iter {
                     let mut vals = raw_res?;
@@ -293,6 +383,15 @@ fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
                         vals[py] = RecordValue::Double(ny);
                         vals[pz] = RecordValue::Double(nz);
                     }
+                    if let (Some(pnx), Some(pny), Some(pnz)) = (inx, iny, inz) {
+                        let nx = vals[pnx].to_f64(&pc.prototype[pnx].data_type)?;
+                        let ny = vals[pny].to_f64(&pc.prototype[pny].data_type)?;
+                        let nz = vals[pnz].to_f64(&pc.prototype[pnz].data_type)?;
+                        let (rx, ry, rz) = transform_normal(&total_mat, nx, ny, nz);
+                        vals[pnx] = record_value_from_f64(&pc.prototype[pnx].data_type, rx)?;
+                        vals[pny] = record_value_from_f64(&pc.prototype[pny].data_type, ry)?;
+                        vals[pnz] = record_value_from_f64(&pc.prototype[pnz].data_type, rz)?;
+                    }
                     pc_writer.add_point(vals)?;
                     processed += 1;
                     if processed % step == 0 {
@@ -302,6 +401,9 @@ fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
                             println!("PROGRESS:{}", pct);
                         }
                     }
+                }
+                if let Some(bounds) = normalize_index_bounds(pc) {
+                    pc_writer.set_index_bounds(Some(bounds));
                 }
                 pc_writer.finalize()?;
             }

@@ -5,9 +5,12 @@
         Icon="pack://application:,,,/Resources/icon.ico"
         Height="720" Width="1220"
         WindowStartupLocation="CenterScreen"
+        AllowDrop="True"
+        Drop="Window_Drop"
         Background="#F5F7FA">
     <Grid Margin="12">
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
@@ -19,6 +22,7 @@
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
                     <Button x:Name="BtnLoadXml" Content="{DynamicResource BtnLoadXml}" Click="BtnLoadXml_Click" Padding="12,6" Margin="0,0,8,0" Background="#2563EB" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
                     <Button x:Name="BtnSelectPcFolder" Content="{DynamicResource BtnSelectPcFolder}" Click="BtnSelectPcFolder_Click" Padding="12,6" Margin="0,0,8,0" Background="#0F766E" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                    <Button x:Name="BtnSelectPcFiles" Content="{DynamicResource BtnSelectPcFiles}" Click="BtnSelectPcFiles_Click" Padding="12,6" Margin="0,0,8,0" Background="#0D9488" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
                     <Button x:Name="BtnSelectOutput" Content="{DynamicResource BtnSelectOutput}" Click="BtnSelectOutput_Click" Padding="12,6" Margin="0,0,8,0" Background="#475569" Foreground="White" BorderThickness="0"/>
                     <TextBlock x:Name="TxtOutputFolder" VerticalAlignment="Center" Foreground="#64748B" FontSize="12" MaxWidth="350" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
@@ -34,8 +38,34 @@
             </DockPanel>
         </Border>
 
+        <!-- Mode Tabs -->
+        <TabControl x:Name="TabMode" Grid.Row="1" Margin="0,0,0,10" SelectionChanged="TabMode_SelectionChanged" Background="White" BorderBrush="#E2E8F0">
+            <TabItem x:Name="TabBim" Header="{DynamicResource TabBimHeader}">
+                <TextBlock Text="{DynamicResource TabBimDesc}" Margin="8,6" Foreground="#475569" FontSize="12"/>
+            </TabItem>
+            <TabItem x:Name="TabViz" Header="{DynamicResource TabVizHeader}">
+                <StackPanel Margin="8,6">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource LblVizOrigin}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
+                        <ComboBox x:Name="CmbVizOriginMode" Width="210" SelectedIndex="0" SelectionChanged="CmbVizOriginMode_SelectionChanged">
+                            <ComboBoxItem Content="{DynamicResource VizOriginInternal}" Tag="InternalOrigin"/>
+                            <ComboBoxItem Content="{DynamicResource VizOriginPbp}" Tag="ProjectBasePoint"/>
+                            <ComboBoxItem Content="{DynamicResource VizOriginCustom}" Tag="CustomPoint"/>
+                        </ComboBox>
+                        <TextBlock Text="X:" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                        <TextBox x:Name="TxtCustomX" Width="70" Text="0" IsEnabled="False" TextChanged="TxtCustomOrigin_TextChanged"/>
+                        <TextBlock Text="Y:" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                        <TextBox x:Name="TxtCustomY" Width="70" Text="0" IsEnabled="False" TextChanged="TxtCustomOrigin_TextChanged"/>
+                        <TextBlock Text="Z:" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                        <TextBox x:Name="TxtCustomZ" Width="70" Text="0" IsEnabled="False" TextChanged="TxtCustomOrigin_TextChanged"/>
+                    </StackPanel>
+                    <TextBlock x:Name="TxtVizOriginInfo" Margin="0,4,0,0" Foreground="#64748B" FontSize="11"/>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
         <!-- Main Content -->
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="2*"/>
                 <ColumnDefinition Width="10"/>
@@ -80,7 +110,10 @@
                     <DockPanel>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                             <TextBlock Text="{DynamicResource HdrUnmappedList}" FontWeight="Bold" FontSize="14" Foreground="#1E293B" VerticalAlignment="Center"/>
-                            <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Content="{DynamicResource BtnAssign}" Click="BtnAssign_Click" Padding="10,4" Background="#0284C7" Foreground="White" BorderThickness="0"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="{DynamicResource BtnClearPcs}" Click="BtnClearPcs_Click" Padding="8,4" Margin="0,0,6,0" Background="#E2E8F0" Foreground="#334155" BorderThickness="0"/>
+                                <Button Content="{DynamicResource BtnAssign}" Click="BtnAssign_Click" Padding="10,4" Background="#0284C7" Foreground="White" BorderThickness="0"/>
+                            </StackPanel>
                         </DockPanel>
                         <ListBox x:Name="LstUnmapped" DisplayMemberPath="FileName" SelectionChanged="LstUnmapped_SelectionChanged"/>
                     </DockPanel>
@@ -104,7 +137,7 @@
         </Grid>
 
         <!-- Bottom Bar -->
-        <Border Grid.Row="2" Background="White" CornerRadius="6" Padding="10" Margin="0,10,0,0" BorderBrush="#E2E8F0" BorderThickness="1">
+        <Border Grid.Row="3" Background="White" CornerRadius="6" Padding="10" Margin="0,10,0,0" BorderBrush="#E2E8F0" BorderThickness="1">
             <DockPanel>
                 <Button DockPanel.Dock="Right" x:Name="BtnBakeAll" Content="{DynamicResource BtnBakeAll}" Click="BtnBakeAll_Click" Padding="18,8" Background="#16A34A" Foreground="White" BorderThickness="0" FontWeight="Bold" FontSize="13"/>
                 <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">

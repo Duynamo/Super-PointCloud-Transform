@@ -57,7 +57,7 @@ public static class AutoMapperService
                     XmlEntry = entry,
                     PcFilePath = bestFile,
                     PcFileName = Path.GetFileName(bestFile),
-                    MatchType = $"Fuzzy ({bestScore:P0})"
+                    MatchType = bestScore < 0.85 ? $"⚠ Fuzzy ({bestScore:P0})" : $"Fuzzy ({bestScore:P0})"
                 });
             }
             else

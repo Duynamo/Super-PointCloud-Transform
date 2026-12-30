@@ -4,6 +4,8 @@
     <sys:String x:Key="AppTitle">Super PC Transform</sys:String>
     <sys:String x:Key="BtnLoadXml">Load Revit XML</sys:String>
     <sys:String x:Key="BtnSelectPcFolder">Select PC Folder</sys:String>
+    <sys:String x:Key="BtnSelectPcFiles">Add PC File(s)</sys:String>
+    <sys:String x:Key="BtnClearPcs">Clear</sys:String>
     <sys:String x:Key="BtnSelectOutput">Output Folder</sys:String>
     <sys:String x:Key="LblLanguage">Language:</sys:String>
     <sys:String x:Key="HdrMappedList">Mapped Point Clouds (Preview)</sys:String>
@@ -23,4 +25,11 @@
     <sys:String x:Key="StatusInspecting">Inspecting PC metadata...</sys:String>
     <sys:String x:Key="StatusBaking">Baking:</sys:String>
     <sys:String x:Key="StatusDone">Completed!</sys:String>
+    <sys:String x:Key="TabBimHeader">BIM Coordination (Shared Coordinates)</sys:String>
+    <sys:String x:Key="TabBimDesc">Bake Point Cloud to Revit Shared Coordinates (Navisworks / Revit / Revizto).</sys:String>
+    <sys:String x:Key="TabVizHeader">Visualization (3ds Max / Twinmotion)</sys:String>
+    <sys:String x:Key="LblVizOrigin">Viz Origin:</sys:String>
+    <sys:String x:Key="VizOriginInternal">Revit Internal Origin (FBX Match)</sys:String>
+    <sys:String x:Key="VizOriginPbp">Project Base Point (Shift &amp; Rotate)</sys:String>
+    <sys:String x:Key="VizOriginCustom">Custom Origin (X₀, Y₀, Z₀)</sys:String>
 </ResourceDictionary>

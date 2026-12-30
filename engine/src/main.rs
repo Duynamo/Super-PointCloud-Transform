@@ -4,7 +4,13 @@ use e57::{E57Reader, E57Writer, IndexBounds, PointCloud, Quaternion, RecordDataT
 use las::{Builder, Reader, Writer};
 use serde::Serialize;
 use std::collections::HashSet;
+use std::io::Write;
 use std::path::{Path, PathBuf};
+
+fn emit_progress(pct: u64) {
+    println!("PROGRESS:{}", pct);
+    let _ = std::io::stdout().flush();
+}
 
 #[derive(Parser)]
 #[command(name = "pc_transform_cli", about = "Inspect and bake 4x4 transforms into LAS/E57 point clouds")]
@@ -305,12 +311,12 @@ fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
                     let pct = (count * 100 / total).min(99);
                     if pct > last_pct {
                         last_pct = pct;
-                        println!("PROGRESS:{}", pct);
+                        emit_progress(pct);
                     }
                 }
             }
             writer.close()?;
-            println!("PROGRESS:100");
+            emit_progress(100);
             Ok(())
         }
         "e57" => {
@@ -398,7 +404,7 @@ fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
                         let pct = (processed * 100 / total_points).min(99);
                         if pct > last_pct {
                             last_pct = pct;
-                            println!("PROGRESS:{}", pct);
+                            emit_progress(pct);
                         }
                     }
                 }
@@ -408,7 +414,7 @@ fn bake_file(input: &Path, output: &Path, mat: &[f64; 16]) -> Result<()> {
                 pc_writer.finalize()?;
             }
             writer.finalize()?;
-            println!("PROGRESS:100");
+            emit_progress(100);
             Ok(())
         }
         _ => anyhow::bail!("Unsupported file extension: .{}", ext),

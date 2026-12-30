@@ -15,7 +15,7 @@ public static class RustCliService
         [
             Path.Combine(baseDir, "pc_transform_cli.exe"),
             Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\..\engine\target\release\pc_transform_cli.exe")),
-            @"C:\Users\95053\Desktop\Hello World\Super PC Transform\engine\target\release\pc_transform_cli.exe"
+            Path.GetFullPath(Path.Combine(baseDir, @"..\..\..\..\engine\target\debug\pc_transform_cli.exe"))
         ];
         return candidates.FirstOrDefault(File.Exists)
                ?? throw new FileNotFoundException("pc_transform_cli.exe not found. Please build the Rust engine first.");
@@ -53,7 +53,7 @@ public static class RustCliService
         var psi = new ProcessStartInfo
         {
             FileName = cli,
-            Arguments = $"bake --input \"{inputPath}\" --output \"{outputPath}\" --matrix \"{matArg}\"",
+            Arguments = $"bake --input \"{inputPath}\" --output \"{outputPath}\" --matrix=\"{matArg}\"",
             RedirectStandardOutput = true,
             RedirectStandardError = true,
             UseShellExecute = false,

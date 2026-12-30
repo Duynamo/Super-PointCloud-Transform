@@ -4,6 +4,8 @@
     <sys:String x:Key="AppTitle">Super PC Transform</sys:String>
     <sys:String x:Key="BtnLoadXml">Nạp XML từ Revit</sys:String>
     <sys:String x:Key="BtnSelectPcFolder">Chọn thư mục PC</sys:String>
+    <sys:String x:Key="BtnSelectPcFiles">Thêm File PC</sys:String>
+    <sys:String x:Key="BtnClearPcs">Xóa DS</sys:String>
     <sys:String x:Key="BtnSelectOutput">Thư mục xuất</sys:String>
     <sys:String x:Key="LblLanguage">Ngôn ngữ:</sys:String>
     <sys:String x:Key="HdrMappedList">Danh sách đã khớp (Preview)</sys:String>
@@ -23,4 +25,11 @@
     <sys:String x:Key="StatusInspecting">Đang đọc metadata file PC...</sys:String>
     <sys:String x:Key="StatusBaking">Đang xử lý:</sys:String>
     <sys:String x:Key="StatusDone">Hoàn tất!</sys:String>
+    <sys:String x:Key="TabBimHeader">Phối hợp BIM (Shared Coordinates)</sys:String>
+    <sys:String x:Key="TabBimDesc">Bake Point Cloud theo tọa độ Shared Coordinates (Navisworks / Revit / Revizto).</sys:String>
+    <sys:String x:Key="TabVizHeader">Diễn họa (3ds Max / Twinmotion)</sys:String>
+    <sys:String x:Key="LblVizOrigin">Gốc diễn họa:</sys:String>
+    <sys:String x:Key="VizOriginInternal">Revit Internal Origin (Khớp FBX)</sys:String>
+    <sys:String x:Key="VizOriginPbp">Project Base Point (Dịch &amp; Xoay)</sys:String>
+    <sys:String x:Key="VizOriginCustom">Tọa độ tùy chỉnh (X₀, Y₀, Z₀)</sys:String>
 </ResourceDictionary>
